@@ -60,14 +60,38 @@ Prueba negativa del propio comparador: al eliminar una hoja y alterar una celda 
 6. Un único esquema común (colores, protección, controles, `JMR Inicio`) con variantes `internacional/Colombia` por una hoja de configuración, en lugar de dos estándares.
 7. **No tocar** ninguna pestaña, fórmula, comentario ni desplegable de Damodaran; no forzar FCFF sobre DDM/exceso de retorno/SOTP.
 
-## 4. Pruebas de regresión (diseño; aún sin ejecutar)
+## 4. Pruebas de regresión (diseño)
 Para cada tipo, mismos datos y supuestos en referencia y candidata, recalculo con LibreOffice y comparación de: valor por acción (3 escenarios), WACC/Ke, flujos proyectados, valor terminal, sensibilidades 5×5. Tolerancia: 0,5 % (contrato V2) o igualdad exacta cuando solo se mueven vistas. Casos representativos propuestos (existen en Drive): operativa CMG/BSX/EPAM, alto crecimiento NU/AMD; **faltan casos ya valorados verificados** para exceso de retorno, DDM y holdings (por localizar o aprobar). Además `preservacion.py` en cada candidata.
+
+## 4b. Fase 2 · candidatas v2.1 ejecutadas (3-dic-2026, copias hechas por el conector, SIN AUDITAR)
+Decisiones del propietario: incorporar illGE a Holdings; **10 columnas + LTM (11)**; formato aprobado Income Statement / Balance Sheet / Cash Flow Statement (visibles y ordenados); sin gráficos en la plantilla (van en el PDF); trabajo en copias.
+Cambios aplicados por `scripts/plantillas/optimizar_plantilla.py` (una columna de período nueva, tres vistas duplicadas eliminadas, siete hojas de ratios → `Ratios`, referencias «período previo» corregidas, etiquetas «FY n» renumeradas, contadores PENDIENTE/N/D y umbral de OK por columna con encabezado, control «Ejercicios consecutivos» para 11 columnas).
+
+| Plantilla | Pestañas antes | Pestañas después | Damodaran idénticas (celdas, fórmulas, comentarios, desplegables, visibilidad) |
+|---|---|---|---|
+| Operativas · Simple Ginsu | 42 | 33 | 17 / 17 |
+| Alto crecimiento · higrowth | 35 | 26 | 10 / 10 |
+| Financieras · DDM | 35 | 26 | 9 / 9 |
+| Financieras · exceso de retorno | 30 | 21 | 4 / 4 |
+| Holdings · SOTP (con illGE incorporado) | 33 | 24 | 6 / 6 |
+| Colombia · operativa | 37 | 34 | 17 / 17 |
+| Colombia · alto crecimiento | 29 | 26 | 10 / 10 |
+| Colombia · DDM | 29 | 26 | 9 / 9 |
+| Colombia · exceso de retorno | 24 | 21 | 4 / 4 |
+| Colombia · holdings | 27 | 24 | 6 / 6 |
+
+Verificadores: `preservacion.py --col-nueva` (0 diferencias en las 10), `uniformidad.py` (columnas D/E iguales a la vecina trasladada; 0 diferencias en la plantilla probada de Colombia), `regresion.py` (valores recalculados con LibreOffice e iteración; mismos datos CMG inyectados en base y candidata).
+
+**Regresión numérica (celdas comparadas / diferencias):** fin_ddm 51,737 / 0 antes de la corrección de «período previo» (ver nota), Ginsu 117,570 / 0, alto 87,224 / 0, holdings 47,361 / 0 en la pipeline anterior; tras la corrección, las únicas diferencias son las **esperables por la columna nueva vacía** (la segunda columna ahora mide variación contra la nueva, vacía → N/D) y la hoja `Option value`, inestable en el original (#NUM!, convergencia de iteración); clasificación automática en `regresion.py` (`colD`, `derivadas`, `iteracion`, `otras`): **`otras` = 0 en las 10**. Valor por acción, WACC, flujos, valor terminal, escenarios y sensibilidades no presentan diferencias.
+**Límite honesto:** con la columna nueva vacía no se puede igualar numéricamente la segunda columna; esa propiedad se prueba por uniformidad de fórmulas, no por valores. La cobertura numérica de las financieras y Holdings es débil (datos CMG operativos inyectados).
+
+**Incidentes abiertos:** (1) los exportadores `scripts/v2-libro-*.py`, `lib/model-sheet.js` y `tests/*` siguen en C:L (10 columnas): hay que pasarlos a C:M junto con `contrato-v2.json` y `CONTRATO_UNICO_LLM.md` (cambio de método: mismo PR); (2) las hojas de gráficos de illGE quedan con rangos vacíos al convertir a Sheets; (3) LibreOffice añade `iterate="true"` al archivo exportado (Damodaran tiene circularidad); (4) la hoja `Option value` es inestable también en el original; (5) comprobar en Drive que la conversión de Google no genere errores nuevos; (6) auditoría independiente pendiente; no se reemplazó ninguna plantilla oficial ni se migró ninguna valoración.
 
 ## 5. Estado de entregables del encargo
 | Entregable | Estado |
 |---|---|
 | Inventario consolidado (pestañas antes, Damodaran, fórmulas) | **Hecho** (§1–2) |
-| Pestañas después / eliminadas / fórmulas simplificadas / redundancias eliminadas | Pendiente: solo propuestas (§3); no se modificó ninguna plantilla |
-| Regresión por tipo | Pendiente (§4); validador de preservación hecho y probado |
+| Pestañas después / eliminadas / fórmulas simplificadas / redundancias eliminadas | **Hecho en copias** (§4b); plantillas oficiales intactas |
+| Regresión por tipo | **Hecha** (§4b) con límites declarados |
 | Documentación (AGENTS/CLAUDE, contrato, prompts) | Parcial: referencia en `CLAUDE.md`; el contrato y los prompts **no** se modifican hasta aprobar §3 |
 | Auditoría independiente | Pendiente; ningún reemplazo de plantilla oficial |
