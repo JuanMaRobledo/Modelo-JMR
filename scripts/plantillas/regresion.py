@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Regresión numérica: valores recalculados (LibreOffice, iteración activa) de la plantilla base vs la optimizada.
+Uso: regresion.py SNAP_BASE.pkl SNAP_OPT.pkl MAPA.json   (snapshots de recalc_snapshot.py)"""
+import sys, pickle, json
+a, b, m = pickle.load(open(sys.argv[1],'rb')), pickle.load(open(sys.argv[2],'rb')), json.load(open(sys.argv[3]))
+per, rat, elim = set(m['periodo']), m.get('ratios', {}), set(m['eliminadas'])
+def eq(x, y):
+    if isinstance(x,(int,float)) and isinstance(y,(int,float)): return abs(x-y) <= 1e-9*max(1,abs(x))
+    return x == y
+def col(c): return c+1 if c >= 3 else c
+tot = bad = 0; filas = []
+for s, d in a.items():
+    if s in elim: continue
+    if s in rat:
+        dest, off = b['Ratios'], rat[s]['filaInicio']; f = lambda r, c: (r+off, col(c))
+    elif s in per: dest = b[s]; f = lambda r, c: (r, col(c))
+    else: dest = b[s]; f = lambda r, c: (r, c)
+    n = x = 0; ej = []
+    for (r, c), v in d.items():
+        w = dest.get(f(r, c)); n += 1
+        if not eq(v, w):
+            x += 1
+            if len(ej) < 3: ej.append((r+1, c+1, v, w))
+    tot += n; bad += x; filas.append((s, n, x, ej))
+for s, n, x, ej in filas:
+    if x: print('DIF', s, n, x, ej)
+print(f'celdas comparadas {tot:,} · diferencias {bad} · hojas {len(filas)}')
+sys.exit(1 if bad else 0)
