@@ -2,6 +2,8 @@
 
 > **Para cualquier tarea de JMR V2.0:** leer [CONTRATO_UNICO_LLM.md](docs/v2/metodologia/CONTRATO_UNICO_LLM.md) y [contrato-v2.json](docs/v2/metodologia/contrato-v2.json), no el procedimiento Floyd que sigue. Esta ruta y sus reglas son comunes a ChatGPT, Claude y Gemini. **Publicación en V2 ≠ auditoría ni aprobación**, y Floyd permanece independiente.
 
+> **Optimización de plantillas V2.0 (en curso, 3-dic-2026):** fase 1 = inventario y línea base en [INVENTARIO_PLANTILLAS_V2.md](docs/v2/metodologia/INVENTARIO_PLANTILLAS_V2.md). Aún **no vigente**: no cambiar plantillas oficiales ni el contrato hasta la auditoría independiente; trabajar solo en copias. Validadores: `scripts/plantillas/` (`preservacion.py` debe dar exit 0 sobre toda pestaña Damodaran).
+
 Este archivo es la entrada de Claude, no un método alternativo. Leer primero [AGENTS.md](AGENTS.md). Mismas reglas para ChatGPT, Claude y Gemini.
 
 ## Ruta canónica
