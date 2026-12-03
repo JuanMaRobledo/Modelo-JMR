@@ -4,7 +4,8 @@
  2. Elimina las vistas duplicadas «Estado de resultados / Balance general / Flujo de efectivo» (0 consumidores;
     el formato aprobado es Income Statement / Balance Sheet / Cash Flow Statement).
  3. Consolida las 7 hojas de ratios del patrón AAPL en una sola hoja «Ratios» (moveRange: las referencias se actualizan).
-Uso: python3 -I optimizar_plantilla.py ENTRADA.xlsx SALIDA.xlsx MAPA.json"""
+Uso: python3 -I optimizar_plantilla.py ENTRADA.xlsx SALIDA.xlsx MAPA.json [ORIGINAL_DAMODARAN.xlsx]
+(con el original de Damodaran: restaura notas/comentarios que el maestro hubiera perdido)"""
 import sys, json, os, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lo_util as lo
@@ -95,6 +96,46 @@ def ajustar_contadores(doc, mapa):
             g = re.sub(r'(COUNTIF\([A-Z]+\d+:[A-Z]+\d+;"OK"\))<40', r'\1<4*COUNTA(C3:M3)', g)
             if g != f: cell.setFormula(g); n += 1
     mapa['contadores_ajustados'] = n
+
+# Diseño común (mismos valores que la API de Google): verde = flujo de trabajo, azul = escenarios, gris azulado = estados/indicadores, gris = soporte
+VERDE, AZUL, ESTADOS, SOPORTE = 0x2E8C4D, 0x2661BF, 0x404D73, 0x8C8C8C
+ORDEN = [('JMR Inicio', VERDE), ('JMR Escenarios', AZUL), ('JMR Sensibilidades', VERDE), ('Income Statement', ESTADOS), ('Balance Sheet', ESTADOS),
+         ('Cash Flow Statement', ESTADOS), ('JMR Estados', ESTADOS), ('Ratios', ESTADOS), ('JMR Indicadores', ESTADOS), ('JMR Negocios', AZUL), ('JMR Flujos detalle', ESTADOS),
+         ('JMR Conservador', VERDE), ('JMR Base', VERDE), ('JMR Optimista', VERDE), ('JMR Fuentes', SOPORTE), ('JMR Anexos', SOPORTE)]
+def es_jmr(n): return n.startswith('JMR') or n in ('Ratios', 'Income Statement', 'Balance Sheet', 'Cash Flow Statement', 'Entradas históricas auxiliares', 'Leeme')
+def diseno_final(doc, mapa):
+    """Orden y color de pestañas; estados y JMR Estados visibles; TODAS las pestañas de Damodaran visibles (como en el original)."""
+    S = doc.Sheets; i = 0
+    for n, col in ORDEN:
+        if S.hasByName(n):
+            sh = S.getByName(n); S.moveByName(n, i); sh.TabColor = col; sh.IsVisible = True; i += 1
+    for n in S.ElementNames:
+        if not es_jmr(n): S.getByName(n).IsVisible = True
+    mapa['orden'] = [n for n, _ in ORDEN if S.hasByName(n)]
+def restaurar_notas(doc, orig, mapa):
+    """Inserta en las pestañas Damodaran de la candidata las notas del original que falten (celda a celda)."""
+    od = lo.load(DESK[0], orig); n = 0; faltantes = []
+    import warnings, openpyxl
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore'); owb = openpyxl.load_workbook(orig)
+    try:
+        for nom in od.Sheets.ElementNames:
+            if es_jmr(nom) or not doc.Sheets.hasByName(nom): continue
+            a = od.Sheets.getByName(nom).Annotations; b = doc.Sheets.getByName(nom)
+            have = {(x.Position.Column, x.Position.Row) for x in b.Annotations}
+            for k in range(a.Count):
+                x = a.getByIndex(k); pos = x.Position
+                if (pos.Column, pos.Row) not in have:
+                    dst = CellAddress(); dst.Sheet = b.RangeAddress.Sheet; dst.Column = pos.Column; dst.Row = pos.Row
+                    txt = x.String
+                    if not txt.strip():  # comentario encadenado: LibreOffice no lo lee; se recupera con openpyxl
+                        c = owb[nom].cell(row=pos.Row + 1, column=pos.Column + 1).comment
+                        txt = c.text.split('Comment:\n', 1)[-1].strip() if c else ''
+                    if not txt.strip(): continue
+                    b.Annotations.insertNew(dst, txt); n += 1; faltantes.append('%s!%s%d' % (nom, chr(65 + pos.Column) if pos.Column < 26 else pos.Column, pos.Row + 1))
+    finally: od.close(True)
+    mapa['notas_restauradas'] = faltantes
+DESK = [None]
 def consolidar_ratios(doc, mapa):
     S = doc.Sheets
     S.insertNewByName('Ratios', S.Count)
@@ -112,8 +153,8 @@ def consolidar_ratios(doc, mapa):
     dest.Columns.getByIndex(0).Width = 7500
     for c in range(1, 14): dest.Columns.getByIndex(c).Width = 2600
     for n in RATIOS: S.removeByName(n)
-def main(ent, sal, mp):
-    proc, desk = lo.start(); mapa = {'periodo': [], 'eliminadas': []}
+def main(ent, sal, mp, orig=None):
+    proc, desk = lo.start(); DESK[0] = desk; mapa = {'periodo': [], 'eliminadas': []}
     try:
         doc = lo.load(desk, ent); doc.IsIterationEnabled = True; doc.IterationCount = 1000; doc.IterationEpsilon = 1e-9
         presentes = [n for n in PERIODO if doc.Sheets.hasByName(n)]
@@ -124,8 +165,10 @@ def main(ent, sal, mp):
         for n in VISTAS:
             if doc.Sheets.hasByName(n): doc.Sheets.removeByName(n); mapa['eliminadas'].append(n)
         if all(doc.Sheets.hasByName(n) for n in RATIOS): consolidar_ratios(doc, mapa)
+        if orig: restaurar_notas(doc, orig, mapa)
+        diseno_final(doc, mapa)
         for _ in range(3): doc.calculateAll()
         lo.save_xlsx(doc, sal); doc.close(True)
     finally: proc.terminate()
     json.dump(mapa, open(mp, 'w'), ensure_ascii=False, indent=1); print('ok', mapa['periodo'], mapa['eliminadas'])
-if __name__ == '__main__': main(*sys.argv[1:4])
+if __name__ == '__main__': main(*sys.argv[1:5])
