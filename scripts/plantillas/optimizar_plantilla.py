@@ -74,6 +74,16 @@ def insertar_periodo(doc, nombre, mapa):
         if c.getFormula() != '': c.setFormula('')  # constantes de datos: la columna nueva nace vacía
     sh.Columns.getByIndex(COL_NUEVA).Width = sh.Columns.getByIndex(4).Width
     mapa['periodo'].append(nombre)
+def detectar_bloque_b(doc, mapa):
+    """En las plantillas Colombia `JMR Indicadores` apila los antiguos bloques de ratios (primera columna de datos = B, referencias a Income/Balance/Cash Flow
+    de la misma letra) debajo del bloque propio (primera columna de datos = C). Se registra la primera fila del bloque B para el comparador."""
+    if not doc.Sheets.hasByName('JMR Indicadores'): return
+    sh = doc.Sheets.getByName('JMR Indicadores'); er, ec = usado(sh)
+    pat = re.compile(r"\$?(Income Statement|Balance Sheet|Cash Flow Statement)'?\.?\$?B\$?\d+|(Income Statement|Balance Sheet|Cash Flow Statement)'?!\$?B\$?\d+")
+    for r in range(er + 1):
+        f = sh.getCellByPosition(1, r).getFormula()
+        if f.startswith('=') and re.search(r"(Income Statement|Balance Sheet|Cash Flow Statement)'?[.!]\$?B\$?\d+", f):
+            mapa['indicadores_b_desde'] = r; return
 def alinear_base_b(doc, nombre, mapa):
     """En las hojas cuya primera columna de datos es B (↔ JMR Estados C), la inserción en D de JMR Estados desplaza la referencia de la columna C a E
     y la columna nueva nunca se mostraría. En el original C era la fórmula de D trasladada una columna (salvo la fila 1): se restaura esa relación."""
@@ -169,6 +179,7 @@ def main(ent, sal, mp, orig=None):
     proc, desk = lo.start(); DESK[0] = desk; mapa = {'periodo': [], 'eliminadas': []}
     try:
         doc = lo.load(desk, ent); doc.IsIterationEnabled = True; doc.IterationCount = 1000; doc.IterationEpsilon = 1e-9
+        detectar_bloque_b(doc, mapa)
         presentes = [n for n in PERIODO if doc.Sheets.hasByName(n)]
         for n in presentes: insertar_columna(doc, n)
         for n in presentes: insertar_periodo(doc, n, mapa)

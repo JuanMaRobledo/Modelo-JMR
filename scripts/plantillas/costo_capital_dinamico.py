@@ -37,9 +37,11 @@ try:
         d=so.getCellRangeByPosition(0,0,min(cur.RangeAddress.EndColumn,8),min(cur.RangeAddress.EndRow,80)).getDataArray()
         for i,row in enumerate(d):
             for j,v in enumerate(row):
-                if isinstance(v,str) and re.search(r'risk[- ]?free rate|riskfree rate',v,re.I) and j+1<len(row) and isinstance(row[j+1],(int,float)) and 0<row[j+1]<0.2:
-                    cf=so.getCellByPosition(j+1,i).getFormula()
-                    if not cf.startswith('='): res['celda']=(nom,j+1,i,row[j+1]); break
+                if isinstance(v,str) and re.search(r'risk[- ]?free rate|riskfree rate|government bond rate',v,re.I):
+                    for k in range(j+1,min(j+5,len(row))):
+                        if isinstance(row[k],(int,float)) and 0<row[k]<0.2 and not so.getCellByPosition(k,i).getFormula().startswith('='):
+                            res['celda']=(nom,k,i,row[k]); break
+                    if res['celda']: break
             if res['celda']: break
         if res['celda']: break
     if not res['celda']: res['error']='no se halló tasa libre de riesgo constante'

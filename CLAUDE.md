@@ -2,7 +2,7 @@
 
 > **Para cualquier tarea de JMR V2.0:** leer [CONTRATO_UNICO_LLM.md](docs/v2/metodologia/CONTRATO_UNICO_LLM.md) y [contrato-v2.json](docs/v2/metodologia/contrato-v2.json), no el procedimiento Floyd que sigue. Esta ruta y sus reglas son comunes a ChatGPT, Claude y Gemini. **Publicación en V2 ≠ auditoría ni aprobación**, y Floyd permanece independiente.
 
-> **Optimización de plantillas V2.0 (en curso, 3-dic-2026):** fase 1 = inventario y línea base en [INVENTARIO_PLANTILLAS_V2.md](docs/v2/metodologia/INVENTARIO_PLANTILLAS_V2.md). Aún **no vigente**: no cambiar plantillas oficiales ni el contrato hasta la auditoría independiente; trabajar solo en copias. Validadores: `scripts/plantillas/` (`preservacion.py` debe dar exit 0 sobre toda pestaña Damodaran).
+> **Optimización de plantillas V2.0 (fase 1B, 4-dic-2026):** diez candidatas «CANDIDATA v2.1 · … · SIN AUDITAR» (10 FY + LTM = 11 columnas C:M). **No hay número fijo de pestañas** (prohibido exigir «35»): cada plantilla conserva TODAS las pestañas de Damodaran de su motor y el mínimo de pestañas JMR necesarias. Estado y matriz en [INVENTARIO_PLANTILLAS_V2.md](docs/v2/metodologia/INVENTARIO_PLANTILLAS_V2.md). **No vigente**: no reemplazar maestras ni migrar valoraciones hasta la auditoría independiente; los exportadores `scripts/v2-libro-*.py` siguen en C:L. Validadores en `scripts/plantillas/` (`preservacion.py`, `uniformidad.py`, `regresion.py`, `paridad_original.py`, `costo_capital_dinamico.py`). Sin prueba en Excel no se declara compatibilidad con Excel.
 
 Este archivo es la entrada de Claude, no un método alternativo. Leer primero [AGENTS.md](AGENTS.md). Mismas reglas para ChatGPT, Claude y Gemini.
 
