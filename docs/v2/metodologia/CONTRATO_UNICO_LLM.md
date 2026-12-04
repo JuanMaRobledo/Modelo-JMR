@@ -41,3 +41,9 @@ Todos los LLM deben entregar el **mismo formato estructurado**, usando `docs/v2/
 - **Visible para revisar:** información real, modelo aplicable, sin bloqueos que invaliden el valor, con salvedades visibles; no requiere aprobación independiente ni personal.
 - **Auditoría independiente:** revisión económica/documental y sus evidencias; se registra cuando realmente ocurra.
 - **Aprobado por ti:** aprobación personal expresa referida a versión concreta de valoración y análisis. Solo entonces entra en el visor auditado.
+
+## Plantillas maestras: sin número fijo de pestañas (estándar candidato, no vigente hasta auditoría)
+
+- **No existe un número obligatorio de pestañas.** Cada plantilla conserva **todas** las pestañas originales de Damodaran de su motor (Simple Ginsu, higrowth, divginzu, eqexret, illGE) y solo las pestañas JMR necesarias; no se fijan cifras objetivo (p. ej. «35 pestañas»).
+- Estructura candidata v2.1: 10 ejercicios FY + LTM (11 columnas, C:M) en Income Statement, Balance Sheet y Cash Flow Statement con el formato aprobado; cada dato histórico se introduce una sola vez en `JMR Estados`.
+- Hasta la **auditoría independiente** las maestras oficiales no se reemplazan, los exportadores `scripts/v2-libro-*.py` siguen en C:L y no se migran valoraciones existentes. Inventario, matriz y evidencias: `INVENTARIO_PLANTILLAS_V2.md`. Las compatibilidades con Excel no se declaran sin prueba en Excel.

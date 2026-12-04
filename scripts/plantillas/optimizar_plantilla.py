@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lo_util as lo
 from com.sun.star.table import CellRangeAddress, CellAddress
 PERIODO = ['JMR Estados','Income Statement','Balance Sheet','Cash Flow Statement','Trailing Valuation','Forward Valuation',
-           'Dividendos','Márgenes','Eficiencia de capital','Salud Financiera','Por acción','Entradas históricas auxiliares','JMR Indicadores']
+           'Dividendos','Márgenes','Eficiencia de capital','Salud Financiera','Por acción','Entradas históricas auxiliares','JMR Indicadores','JMR Flujos detalle']
+BASE_B = ['Income Statement','Balance Sheet','Cash Flow Statement','Entradas históricas auxiliares']  # primera columna de datos = B (corresponde a Estados C)
 VISTAS = ['Estado de resultados','Balance general','Flujo de efectivo']
 RATIOS = ['Trailing Valuation','Forward Valuation','Dividendos','Márgenes','Eficiencia de capital','Salud Financiera','Por acción']
 COL_NUEVA = 3  # insertar antes de la columna D
@@ -73,6 +74,17 @@ def insertar_periodo(doc, nombre, mapa):
         if c.getFormula() != '': c.setFormula('')  # constantes de datos: la columna nueva nace vacía
     sh.Columns.getByIndex(COL_NUEVA).Width = sh.Columns.getByIndex(4).Width
     mapa['periodo'].append(nombre)
+def alinear_base_b(doc, nombre, mapa):
+    """En las hojas cuya primera columna de datos es B (↔ JMR Estados C), la inserción en D de JMR Estados desplaza la referencia de la columna C a E
+    y la columna nueva nunca se mostraría. En el original C era la fórmula de D trasladada una columna (salvo la fila 1): se restaura esa relación."""
+    sh = doc.Sheets.getByName(nombre); er, ec = usado(sh); n = 0
+    for r in range(1, er + 1):
+        d = sh.getCellByPosition(3, r)
+        if not d.getFormula().startswith('=') or d.getArrayFormula(): continue
+        sa = sh.getCellRangeByPosition(3, r, 3, r).RangeAddress
+        dst = CellAddress(); dst.Sheet = sa.Sheet; dst.Column = 2; dst.Row = r
+        sh.copyRange(dst, sa); n += 1
+    mapa.setdefault('base_b_alineada', {})[nombre] = n
 def ajustar_control_ejercicios(doc, mapa):
     """El control original exigía exactamente 10 años (COUNT=10, 9 diferencias de 1). Con 10 FY + LTM: los años numéricos
     presentes deben ser únicos y consecutivos (la columna LTM no es numérica)."""
@@ -160,6 +172,8 @@ def main(ent, sal, mp, orig=None):
         presentes = [n for n in PERIODO if doc.Sheets.hasByName(n)]
         for n in presentes: insertar_columna(doc, n)
         for n in presentes: insertar_periodo(doc, n, mapa)
+        for n in presentes:
+            if n in BASE_B: alinear_base_b(doc, n, mapa)
         for n in presentes: renumerar_fy(doc, n, mapa)
         ajustar_control_ejercicios(doc, mapa); ajustar_contadores(doc, mapa)
         for n in VISTAS:

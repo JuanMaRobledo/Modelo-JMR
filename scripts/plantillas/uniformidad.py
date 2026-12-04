@@ -5,7 +5,8 @@ Uso: python3 -I uniformidad.py CAND.xlsx [--json]   (exit 1 si hay diferencias)"
 import sys, json, re, warnings; warnings.filterwarnings('ignore')
 import openpyxl
 from openpyxl.formula.translate import Translator
-PER = ['JMR Estados','Income Statement','Balance Sheet','Cash Flow Statement','Ratios','Entradas históricas auxiliares','JMR Indicadores']
+PER = ['JMR Estados','Income Statement','Balance Sheet','Cash Flow Statement','Ratios','Entradas históricas auxiliares','JMR Indicadores','JMR Flujos detalle']
+BASE_B = ('Income Statement', 'Balance Sheet', 'Cash Flow Statement', 'Entradas históricas auxiliares')  # B-based: C también debe ser D trasladada
 def norm(v): return re.sub(r'"FY \d+"', '"FY #"', v.replace('$', '')) if isinstance(v, str) else v
 def main(p, as_json=False):
     wb = openpyxl.load_workbook(p); dif = []; n = 0
@@ -13,7 +14,8 @@ def main(p, as_json=False):
         if h not in wb.sheetnames: continue
         ws = wb[h]
         for r in range(1, ws.max_row + 1):
-            for dst, src in (('E', 'F'), ('D', 'E')):
+            pares = (('E', 'F'), ('D', 'E')) + ((('C', 'D'),) if h in BASE_B and r > 1 else ())
+            for dst, src in pares:
                 a, b = ws[f'{dst}{r}'].value, ws[f'{src}{r}'].value
                 if not (isinstance(b, str) and b.startswith('=')): continue
                 n += 1

@@ -157,5 +157,32 @@
       "asuntos",
       "revision"
     ]
+  },
+  "plantillasMaestras": {
+    "estado": "ESTANDAR_CANDIDATO_NO_VIGENTE_HASTA_AUDITORIA_INDEPENDIENTE",
+    "numeroFijoDePestanas": null,
+    "regla": "Ninguna plantilla maestra debe tener un número fijo de pestañas. Cada una conserva TODAS las pestañas originales de Damodaran de su motor y el mínimo de pestañas JMR necesarias (las que consumen exportadores, escenarios, sensibilidades o la transferencia Floyd). Se prohíben cifras objetivo como '35 pestañas'.",
+    "columnasHistoricas": {
+      "ejerciciosFY": 10,
+      "ltm": 1,
+      "totalColumnas": 11,
+      "rango": "C:M",
+      "nota": "Los exportadores scripts/v2-libro-*.py y lib/model-sheet.js siguen en C:L (10 FY) hasta que la candidata supere la auditoría; no se han migrado valoraciones existentes."
+    },
+    "formatoEstados": "Income Statement, Balance Sheet y Cash Flow Statement aprobados: mismas partidas, denominaciones, orden y diseño; se añade el LTM como columna reciente.",
+    "motoresDamodaran": {
+      "operativa": "fcffsimpleginzu",
+      "altoCrecimiento": "higrowth",
+      "financieraDDM": "divginzu",
+      "financieraExcesoRetorno": "eqexret",
+      "holding": "illGE (SOTP)"
+    },
+    "validadores": [
+      "scripts/plantillas/preservacion.py",
+      "scripts/plantillas/uniformidad.py",
+      "scripts/plantillas/regresion.py",
+      "scripts/plantillas/dependencias.py"
+    ],
+    "documentoInventario": "docs/v2/metodologia/INVENTARIO_PLANTILLAS_V2.md"
   }
 }
