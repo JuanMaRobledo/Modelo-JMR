@@ -108,6 +108,14 @@
   .disclaimer{background:var(--negative-soft); border:1px solid var(--negative); border-radius:12px; padding:12px 16px; margin:20px 0 0; font-size:12.5px; line-height:1.6;}
   .disclaimer strong{color:var(--negative);}
   @media (max-width:700px){ .wrap, header.top .inner{padding-left:16px; padding-right:16px;} .count{margin-left:0; width:100%;} }
+  .valuation-panel{padding:14px 16px;margin:12px 0;background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;font-size:14px}
+  #price{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  #price button{display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:42px;font-weight:600}
+  #price span{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85}
+  #price [aria-pressed=true]{background:#006d65;color:white;border-color:#006d65}
+  #price [value="Cara vs su historia"][aria-pressed=true]{background:#a23829;border-color:#a23829}
+  .valuation-panel .subtitle{font-size:12px;max-width:none}
+  @media(max-width:600px){#price{display:grid;grid-template-columns:1fr 1fr}#price button{justify-content:space-between;font-size:13px;padding:8px}#price button:first-child{grid-column:1/-1}}
   #exportPdf{background:#006d65;color:white;border-color:#006d65;border-radius:7px}
   #exportPdf:disabled{opacity:.55;cursor:wait}
   #pdfOptions{width:min(425px,92vw);padding:24px;border:1px solid var(--border);border-radius:18px;color:var(--ink);background:var(--surface);box-shadow:0 18px 65px #0003}
@@ -161,11 +169,22 @@
 
 <div class="wrap">
   <div class="controls" id="strategies" role="group" aria-label="Estrategia"></div>
+  <section class="valuation-panel" aria-labelledby="valuation-title">
+    <strong id="valuation-title">Valoración frente a su historia</strong>
+    <div id="price" role="group" aria-labelledby="valuation-title">
+      <button type="button" class="tile" value="" aria-pressed="true">Todas <span></span></button>
+      <button type="button" class="tile" value="Barata vs su historia">Baratas <span></span></button>
+      <button type="button" class="tile" value="Algo bajo su historia">Algo baratas <span></span></button>
+      <button type="button" class="tile" value="En linea con su historia">En línea <span></span></button>
+      <button type="button" class="tile" value="Cara vs su historia">Caras <span></span></button>
+    </div>
+    <p class="subtitle">Comparamos el P/FCF con su mediana histórica o, si falta esa comparación, usamos el PER. Baratas indica un descuento de al menos el 20 % y caras, una prima superior al 10 %. Solo «Todas» incluye símbolos sin historial comparable.</p>
+  </section>
   <details class="subtitle"><summary style="cursor:pointer">Criterios de selección y actualización</summary>
     <p>Ambas estrategias exigen pasar los filtros de calidad JMR, con ROIC mediano de al menos 12 %, caja libre positiva en 4 de 5 años y deuda neta/EBITDA de hasta 3 veces. Se excluyen financieras y empresas con datos obligatorios incompletos.</p>
     <p><b>Value</b> exige PER positivo, FCF yield ≥ 5 % y dos de tres señales de precio bajo. <b>GARP</b> busca crecimiento rentable a un precio razonable. El PEG divide el PER por el crecimiento anual compuesto histórico del BPA en puntos porcentuales.</p>
     <div id="rules"></div>
-    <p>Son umbrales propios. El descuento histórico compara P/FCF con su mediana, sin estimar valor intrínseco. Las pestañas cuentan todo el universo antes de los demás filtros.</p>
+    <p>Son umbrales propios. El descuento histórico compara P/FCF con su mediana, sin estimar valor intrínseco. Las estrategias cuentan todo el universo. Los recuentos de valoración tienen en cuenta los demás filtros.</p>
     <p>Actualizar descarga el último archivo publicado y consulta Yahoo Finance (caché de 5 minutos). El procesamiento de informes de la SEC está programado de lunes a viernes. Los fundamentales mundiales se procesan en lotes rotativos, con los 12 meses al cierre fiscal para las series internacionales. Las filas sin cotización nueva conservan el precio del archivo.</p>
   </details>
   <div class="tiles" id="tiles" role="group" aria-label="Filtrar por clase"></div>
@@ -175,13 +194,6 @@
     <select id="region" aria-label="Mercado"><option value="">Todos los mercados</option></select>
     <select id="exchange" aria-label="Bolsa"><option value="">Todas las bolsas</option></select>
     <select id="sector" aria-label="Sector"><option value="">Todos los sectores</option></select>
-    <select id="price" aria-label="Precio vs historia">
-      <option value="">Precio: todos</option>
-      <option value="Barata vs su historia">Barata vs su historia</option>
-      <option value="Algo bajo su historia">Algo bajo su historia</option>
-      <option value="En linea con su historia">En línea con su historia</option>
-      <option value="Cara vs su historia">Cara vs su historia</option>
-    </select>
     <label class="chk"><input type="checkbox" id="noFlags"> Sin alertas</label>
     <span class="sortbox"><select id="sortBy" aria-label="Ordenar por"></select><button class="btn" id="sortDir" type="button" aria-label="Cambiar sentido del orden">↑ Ascendente</button></span>
     <span class="count" id="count"></span>
@@ -237,6 +249,7 @@
     {k:"ticker", t:"Empresa", l:true, get:function(r){return r.name||r.ticker;}, html:function(r){
       return '<span class="tk">'+esc(r.ticker)+'</span><span class="nm" title="'+esc(r.name)+'">'+esc(r.name)+'</span>';}},
     {k:"strategy", t:"Estrategia", get:function(r){return r.signal.label;}, fmt:esc},
+    {k:"label", t:"Valoración", l:true, get:function(r){return r.valuation?r.valuation.label:"";}, html:function(r){return r.valuation?chip("v", r.valuation.label):"—";}},
     {k:"market", t:"Mercado", get:r=>r.exchange || r.region || "EE. UU.", fmt:esc},
     {k:"fyDate", t:"Cierre fiscal", get:m("last_fiscal_year_end"), fmt:x=>esc(x||"—")},
     {k:"origin", t:"Precio de", get:origin, fmt:esc},
@@ -265,7 +278,6 @@
     {k:"evfcff", t:"EV/FCFF", get:mc("ev_fcff"), html:multCell("ev_fcff")},
     {k:"evebit", t:"EV/EBIT", get:mc("ev_ebit"), html:multCell("ev_ebit")},
     {k:"vs", t:"P/FCF vs hist.", get:v("p_fcf_vs_hist"), fmt:vsHist},
-    {k:"label", t:"Valoración", l:true, get:function(r){return r.valuation?r.valuation.label:"";}, html:function(r){return r.valuation?chip("v", r.valuation.label):"—";}}
   ];
 
   // Parametros que no tienen columna fija: al ordenar por uno de ellos se
@@ -473,26 +485,40 @@
     $("tiles").innerHTML = html;
   }
 
-  function filtered(){
+  let valuationFilter = "";
+  const valuationButtons = $("price").querySelectorAll("button");
+  $("price").addEventListener("click", e=>{
+    const button=e.target.closest("button");
+    if(!button) return;
+    valuationFilter=button.value;
+    limit=150;
+    render();
+  });
+
+  function filtered(counts){
     var exchange = $("exchange").value, region = $("region").value;
-    var q = $("search").value.trim().toLowerCase(), sec=$("sector").value, pr=$("price").value, nf=$("noFlags").checked;
+    var q = $("search").value.trim().toLowerCase(), sec=$("sector").value, nf=$("noFlags").checked;
     return (state.data.results||[]).filter(function(r){
       if(exchange && exchange !== r.exchange) return false;
       if(region && region !== (r.region || "EE. UU.")) return false;
       if(strategy && !r.signal[strategy]) return false;
       if(state.tier && r.tier!==state.tier) return false;
       if(sec && r.sector!==sec) return false;
-      if(pr && (!r.valuation || r.valuation.label!==pr)) return false;
       if(nf && r.quality && (r.quality.flags||[]).length) return false;
       if(q && (r.ticker+" "+r.name+" "+(r.exchange||"")+" "+(r.country||"")).toLowerCase().indexOf(q)<0) return false;
-      return true;
+      const label=r.valuation?.label;
+      if(counts){
+        counts[""]++;
+        if(label) counts[label]=(counts[label]||0)+1;
+      }
+      return !valuationFilter || label===valuationFilter;
     });
   }
 
   // Filas con los filtros y el orden actuales (lo que se ve y lo que se exporta).
-  function visibleRows(){
+  function visibleRows(counts){
     var col = findCol(state.sort.k) || COLS[0];
-    return filtered().slice().sort(function(a, b){
+    return filtered(counts).sort(function(a, b){
       var x=col.get(a), y=col.get(b);
       if(x==null && y==null) return a._rank-b._rank; if(x==null) return 1; if(y==null) return -1;
       if(typeof x==="string") return state.sort.dir*x.localeCompare(y);
@@ -508,7 +534,13 @@
     }).join("");
     var col = findCol(state.sort.k) || COLS[0];
     var cols = COLS.indexOf(col) >= 0 ? COLS : COLS.concat([col]);
-    var rows = visibleRows();
+    const counts=Object.create(null);
+    counts[""]=0;
+    var rows = visibleRows(counts);
+    valuationButtons.forEach(button=>{
+      button.setAttribute("aria-pressed",String(button.value===valuationFilter));
+      button.querySelector("span").textContent=(counts[button.value]||0).toLocaleString("es-ES");
+    });
     $("thead").innerHTML = cols.map(function(c){
       var s = c.k===state.sort.k ? (state.sort.dir>0?"ascending":"descending") : "none";
       return '<th class="'+(c.l?"l":"")+'" data-k="'+c.k+'" aria-sort="'+s+'" scope="col">'+esc(c.t)+'</th>';}).join("");
@@ -666,7 +698,7 @@
       XLSX.utils.book_append_sheet(wb, ws, "Screener");
       var info = [["Screener · Value y GARP"], ["Universo", state.data.universe || ""],
         ["Archivo generado el", state.data.generated || ""], ["Exportado", new Date().toLocaleString("es-CO")],
-        ["Filtro de clase", state.tier || "Todas"], ["Orden", (findCol(state.sort.k) || {}).t + (state.sort.dir > 0 ? " ascendente" : " descendente")],
+        ["Valoración", valuationFilter || "Todas"], ["Filtro de clase", state.tier || "Todas"], ["Orden", (findCol(state.sort.k) || {}).t + (state.sort.dir > 0 ? " ascendente" : " descendente")],
         ["Fuente", state.data.source || ""]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), "Info");
       XLSX.writeFile(wb, exportName("xlsx"));
@@ -697,6 +729,7 @@
     scope.replaceChildren();
     if(picks.length && picks.length!==all.length) scope.add(new Option("Candidatas Value o GARP ("+picks.length+")","picks"));
     scope.add(new Option("Todos los resultados filtrados ("+all.length+")","all"));
+    if(valuationFilter) scope.value="all";
     selectPart();
     pdfDialog.showModal();
   };
@@ -716,7 +749,7 @@
       await pdfLib;
       const start=Number(part.value), list=selection[scope.value], rows=list.slice(start,start+chunkSize);
       const mode=({value:"Value",garp:"GARP",both:"Value y GARP"})[strategy] || (scope.value==="picks"?"Value y GARP":"Mercados");
-      const filters=[$("region").value||"Todas las regiones",$("exchange").value,$("sector").value,state.tier,$("price").value,$("noFlags").checked?"Sin alertas":"",$("search").value].filter(Boolean);
+      const filters=[$("region").value||"Todas las regiones",$("exchange").value,$("sector").value,state.tier,valuationFilter,$("noFlags").checked?"Sin alertas":"",$("search").value].filter(Boolean);
       const blob=await window.informeScreener(rows,{
         title:"Screener · "+mode,filters:filters.join("   /   "),
         order:"Orden: "+$("sortBy").selectedOptions[0].text+" · "+(state.sort.dir>0?"ascendente":"descendente"),
@@ -740,7 +773,7 @@
   $("tiles").addEventListener("click", function(e){
     var b = e.target.closest(".tile"); if(!b) return;
     state.tier = b.getAttribute("data-tier"); renderTiles(); render();});
-  ["search","region","exchange","sector","price","noFlags"].forEach(function(id){ $(id).addEventListener("input", render); });
+  ["search","region","exchange","sector","noFlags"].forEach(function(id){ $(id).addEventListener("input", render); });
   $("thead").addEventListener("click", function(e){
     var th = e.target.closest("th"); if(!th) return; var k = th.getAttribute("data-k");
     setSort(k); render();});

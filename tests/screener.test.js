@@ -39,3 +39,13 @@ test('Un múltiplo negativo no cuenta y se exige historia suficiente', () => {
   r.valuation.multiples.p_fcf.hist_years++;
   assert.equal(classify(r).value, true);
 });
+
+test('Valoración histórica: límites de descuento, prima e historial ausente', () => {
+  const label = runInNewContext(page.slice(page.indexOf('  function priceLabel('),
+    page.indexOf('  function repriced(')) + '\npriceLabel');
+  assert.equal(label(-.20), 'Barata vs su historia');
+  assert.equal(label(-.05), 'Algo bajo su historia');
+  assert.equal(label(.10), 'En linea con su historia');
+  assert.equal(label(.101), 'Cara vs su historia');
+  assert.equal(label(null), 'Sin historia');
+});
