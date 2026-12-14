@@ -108,6 +108,14 @@
   .disclaimer{background:var(--negative-soft); border:1px solid var(--negative); border-radius:12px; padding:12px 16px; margin:20px 0 0; font-size:12.5px; line-height:1.6;}
   .disclaimer strong{color:var(--negative);}
   @media (max-width:700px){ .wrap, header.top .inner{padding-left:16px; padding-right:16px;} .count{margin-left:0; width:100%;} }
+  #exportPdf{background:#006d65;color:white;border-color:#006d65;border-radius:7px}
+  #exportPdf:disabled{opacity:.55;cursor:wait}
+  #pdfOptions{width:min(425px,92vw);padding:24px;border:1px solid var(--border);border-radius:18px;color:var(--ink);background:var(--surface);box-shadow:0 18px 65px #0003}
+  #pdfOptions::backdrop{background:#081a32aa}
+  #pdfOptions h2{margin:0 0 16px}
+  #pdfOptions select{width:100%;padding:10px;margin:6px 0 14px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:inherit}
+  #pdfOptions .btn{border-radius:7px;padding:10px 15px}
+  #pdfDownload{background:#006d65;color:white}
 </style>
 <link rel="stylesheet" href="jmr-theme.css">
 <link rel="stylesheet" href="jmr-fullwidth.css?v=20261018">
@@ -140,6 +148,7 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="refresh" type="button">↻ Actualizar screener</button>
+        <button class="btn" id="exportPdf" type="button" disabled>Exportar PDF</button>
         <button class="btn" id="exportXlsx" type="button" title="Descargar la lista tal como está filtrada y ordenada, con todas las métricas">Exportar Excel</button>
         <button class="btn" id="exportCsv" type="button" title="CSV con ; como separador y coma decimal (abre directo en Excel en español)">Exportar CSV</button>
         <label class="btn" for="fileInput" title="Abrir un resultados.json generado localmente con scripts/run_screener.py">Abrir JSON local</label>
@@ -193,6 +202,17 @@
   <div class="disclaimer"><strong>No es una recomendación de compra.</strong> Los datos estadounidenses proceden de SEC EDGAR. El catálogo de FinanceDatabase puede incluir varias cotizaciones por emisor y símbolos sin negociación reciente. Solo se evalúan series suficientes y comparables. Los datos SEC se extraen de los 10-K y pueden traer errores de etiquetado XBRL (cambios de tag, splits, adquisiciones). El screener solo reduce el universo: el moat, el porqué de la caída, el skin in the game y los riesgos se revisan a mano (Pasos 1, 2 y 7 de la metodología).</div>
 </div>
 
+<dialog id="pdfOptions" aria-labelledby="pdfTitle">
+  <h2 id="pdfTitle">Informe en PDF</h2>
+  <label>Contenido<select id="pdfScope"></select></label>
+  <label id="pdfRange">Tramo de resultados<select id="pdfPart"></select></label>
+  <p class="subtitle" id="pdfStatus" role="status"></p>
+  <div style="display:flex;gap:8px;justify-content:end;margin-top:20px">
+    <button type="button" class="btn" id="pdfClose">Cancelar</button>
+    <button type="button" class="btn" id="pdfDownload">Descargar PDF</button>
+  </div>
+</dialog>
+<script src="screener/informe.js"></script>
 <script>
 (function(){
   "use strict";
@@ -504,6 +524,7 @@
     $("sortBy").value = state.sort.k;
     $("sortDir").textContent = state.sort.dir > 0 ? "↑ Ascendente" : "↓ Descendente";
     $("count").textContent = rows.length + " de " + (state.data.results||[]).length + " símbolos";
+    $("exportPdf").disabled = !rows.length || $("refresh").disabled;
     var empty = $("empty"); empty.hidden = rows.length>0;
     if(!rows.length) empty.textContent = "Ninguna empresa cumple estos filtros.";
   }
@@ -651,6 +672,67 @@
       XLSX.writeFile(wb, exportName("xlsx"));
     });
   }
+  const pdfDialog=$("pdfOptions"), scope=$("pdfScope"), part=$("pdfPart"), download=$("pdfDownload");
+  const chunkSize=600;
+  let selection, pdfLib;
+  function selectPart(){
+    const rows=selection[scope.value];
+    part.replaceChildren();
+    for(let i=0;i<rows.length;i+=chunkSize){
+      part.add(new Option((i+1)+" a "+Math.min(i+chunkSize,rows.length),i));
+    }
+    $("pdfRange").hidden=rows.length<=chunkSize;
+    describePart();
+  }
+  function describePart(){
+    const n=Math.min(chunkSize,selection[scope.value].length-Number(part.value));
+    $("pdfStatus").textContent=n+" símbolos · "+Math.ceil(n/12)+" pág. · A4 horizontal. Se conserva el orden de la tabla.";
+  }
+  scope.onchange=selectPart;
+  part.onchange=describePart;
+  $("exportPdf").onclick=()=>{
+    const all=visibleRows(), picks=all.filter(r=>r.signal.value||r.signal.garp);
+    if(!all.length) return;
+    selection={all,picks};
+    scope.replaceChildren();
+    if(picks.length && picks.length!==all.length) scope.add(new Option("Candidatas Value o GARP ("+picks.length+")","picks"));
+    scope.add(new Option("Todos los resultados filtrados ("+all.length+")","all"));
+    selectPart();
+    pdfDialog.showModal();
+  };
+  $("pdfClose").onclick=()=>pdfDialog.close();
+  pdfDialog.oncancel=e=>{if(download.disabled)e.preventDefault();};
+  pdfDialog.onclose=()=>{selection=null;};
+  download.onclick=async()=>{
+    download.disabled=scope.disabled=part.disabled=$("pdfClose").disabled=true;
+    $("pdfStatus").textContent="Preparando el informe…";
+    try {
+      if(!pdfLib) pdfLib=new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="vendor/jspdf-4.2.1.min.js";
+        script.onload=resolve; script.onerror=reject;
+        document.head.appendChild(script);
+      });
+      await pdfLib;
+      const start=Number(part.value), list=selection[scope.value], rows=list.slice(start,start+chunkSize);
+      const mode=({value:"Value",garp:"GARP",both:"Value y GARP"})[strategy] || (scope.value==="picks"?"Value y GARP":"Mercados");
+      const filters=[$("region").value||"Todas las regiones",$("exchange").value,$("sector").value,state.tier,$("price").value,$("noFlags").checked?"Sin alertas":"",$("search").value].filter(Boolean);
+      const blob=await window.informeScreener(rows,{
+        title:"Screener · "+mode,filters:filters.join("   /   "),
+        order:"Orden: "+$("sortBy").selectedOptions[0].text+" · "+(state.sort.dir>0?"ascendente":"descendente"),
+        date:new Date().toLocaleDateString("es-ES"),generated:state.data.generated||"sin fecha",
+        range:"Filas "+(start+1)+"–"+(start+rows.length)+" de "+list.length,live:$("live").textContent
+      });
+      saveBlob(blob,exportName("pdf").replace(".pdf","-"+scope.value+"-"+(start+1)+".pdf"));
+      pdfDialog.close();
+    } catch(err){
+      pdfLib=null;
+      $("pdfStatus").textContent="No se pudo generar el PDF. Comprueba la conexión y vuelve a intentarlo.";
+      console.error(err);
+    } finally {
+      download.disabled=scope.disabled=part.disabled=$("pdfClose").disabled=false;
+    }
+  };
   $("exportCsv").addEventListener("click", exportCsv);
   $("exportXlsx").addEventListener("click", exportXlsx);
 
@@ -708,7 +790,7 @@
   async function refresh(file){
     var button = $("refresh"), input = $("fileInput");
     if(button.disabled) return;
-    input.disabled = button.disabled = true;
+    $("exportPdf").disabled = input.disabled = button.disabled = true;
     button.textContent = "Actualizando…";
     setLive("Leyendo fundamentales…");
     try {
@@ -724,6 +806,7 @@
     } finally {
       input.value = "";
       input.disabled = button.disabled = false;
+      $("exportPdf").disabled = !$("tbody").querySelector("tr.row");
       button.textContent = "↻ Actualizar screener";
     }
   }
