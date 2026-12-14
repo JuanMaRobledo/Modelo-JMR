@@ -6,7 +6,7 @@
 #
 # Corre de lunes a viernes después del cierre de Nueva York, y a mano desde
 # la pestaña Actions -> "Screener diario" -> "Run workflow" (ahí se puede
-# elegir otro universo: sp500, sp400 o sp600).
+# elegir otro universo: amplio, sp1500, sp500, sp400 o sp600).
 name: Screener diario
 
 on:
@@ -15,8 +15,10 @@ on:
   workflow_dispatch:
     inputs:
       universe:
-        description: "Universo (sp500, sp400 o sp600)"
-        default: "sp500"
+        description: "Universo (amplio, sp1500, sp500, sp400 o sp600)"
+        default: "amplio"
+        type: choice
+        options: [amplio, sp1500, sp500, sp400, sp600]
         required: true
 
 permissions:
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   screener:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 330
     env:
       # La SEC exige identificar a quien consulta con un nombre y un correo
       # real, y rechaza (403) las direcciones noreply de GitHub. Se toma del
@@ -80,11 +82,15 @@ jobs:
           restore-keys: sec-
 
       - name: Correr el screener
+        env:
+          UNIVERSE: ${{ inputs.universe || 'amplio' }}
+          PYTHONPATH: jmr-valuation
         run: |
-          python jmr-valuation/scripts/run_screener.py \
-            --universe "${{ github.event.inputs.universe || 'sp500' }}" \
-            --max-cache-age-days 3 \
-            --json-out docs/screener/resultados.json
+          if [ "$UNIVERSE" = amplio ]; then
+            python scripts/screener_amplio.py
+          else
+            python jmr-valuation/scripts/run_screener.py --universe "$UNIVERSE" --max-cache-age-days 3 --json-out docs/screener/resultados.json
+          fi
 
       - name: Publicar resultados
         run: |
@@ -95,5 +101,40 @@ jobs:
             echo "Sin cambios en los resultados."
           else
             git commit -m "Screener: resultados del $(date -u +%Y-%m-%d)"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+          fi
+
+  mundial:
+    if: inputs.universe == 'amplio' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: JuanMaRobledo/JMR-valuation
+          token: ${{ secrets.JMR_VALUATION_READ_TOKEN }}
+          persist-credentials: false
+          path: jmr-valuation
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install requests==2.32.5
+      - name: Actualizar catálogo mundial
+        continue-on-error: true
+        run: python scripts/catalogo_mundial.py
+      - name: Revisar fundamentales por región
+        env:
+          PYTHONPATH: jmr-valuation
+        run: python scripts/screener_mundial.py
+      - name: Publicar cobertura mundial
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screener/mercados.json docs/screener/internacional.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Screener mundial: catálogo y cobertura por región"
+            git pull --rebase origin "$GITHUB_REF_NAME"
             git push
           fi
