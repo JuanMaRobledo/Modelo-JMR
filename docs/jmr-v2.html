@@ -87,7 +87,7 @@
 .v2-company-prices span{display:grid;gap:3px;font-size:.75rem;color:var(--ink-light)}
 .v2-company-prices b{color:var(--ink);font-size:1.16rem}
 .v2-company-cta{margin-top:auto;color:var(--teal);font-size:.84rem;font-weight:750}
-.v2-catalog-table-fallback{display:none}
+#catalogTable tr[data-ticker]{cursor:pointer}
 @media print{.v2-company-cards{display:none!important}}
 </style>
 <script src="mercado.js" defer></script>
@@ -121,8 +121,11 @@
    <button id="viewApproved" type="button" aria-pressed="false">Auditadas y aprobadas por mí</button>
   </div>
   <label class="field">Buscar empresa<input id="search" type="search" placeholder="Ticker o nombre" autocomplete="off"></label>
+  <details id="summary"><summary style="cursor:pointer;padding:12px 0;font-weight:700">Consolidado de valoraciones · todas las empresas</summary>
+  <p>Precios por acción al corte de cada ficha. Margen = 1 − precio / valor base. Ambos puntos de compra se calculan sobre el Base. El 25 % puede ser suficiente en empresas con ventajas competitivas fuertes y duraderas. Usa el 35 % si necesitas mayor protección.</p>
+  <div class="table-scroll"><table id="catalogTable" style="white-space:nowrap"><thead><tr><th>Empresa</th><th>Corte</th><th>Moneda</th><th>Precio</th><th>Conservador</th><th>Valor base</th><th>Optimista</th><th>Margen</th><th>Compra 25 %</th><th>Compra 35 %</th><th>Estado</th></tr></thead><tbody></tbody></table></div></details>
   <div id="catalogCards" class="v2-company-cards" aria-label="Fichas de las empresas"></div>
-  <div class="table-scroll v2-catalog-table-fallback"><table id="catalogTable"><thead><tr><th>Empresa</th><th>Corte</th><th>Precio</th><th>Valor base</th><th>Precio con MOS 35 %</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+
  </div>
  <div class="mini-features"><span>Hasta 10 años de históricos</span><span>FCFF a 10 años</span><span>Conservador / Base / Optimista</span><span>Indicadores y narrativa</span></div>
 </section>
@@ -136,7 +139,7 @@
  <section class="kpis" aria-label="Resumen valoración">
   <article class="kpi"><span>Precio de mercado</span><strong id="marketPrice">—</strong><small>Fuente del expediente, no cotización en vivo</small></article>
   <article class="kpi primary"><span>DCF intrínseco · Base</span><strong id="basePrice">—</strong><small id="baseSmall">FCFF · proyección de diez años</small></article>
-  <article class="kpi"><span>Precio con MOS 35 %</span><strong id="mosPrice">—</strong><small>Solo sobre escenario Base</small></article>
+  <article class="kpi"><span>Precio con MOS 35 %</span><strong id="mosPrice">—</strong><small>Compra con MOS 25 % · <b id="mos25">—</b></small></article>
   <article class="kpi"><span>Brecha frente al mercado</span><strong id="upside">—</strong><small>Valor Base / mercado − 1</small></article>
  </section>
  <nav class="v2-tabs" id="v2Tabs" role="tablist" aria-label="Pestañas del expediente JMR V2.0">
@@ -611,7 +614,8 @@ function render(model){
  $('basePrice').textContent=money(base?.perShare,model.currency);
  $('baseSmall').textContent=esAlto(model)?'FCFF · motor de alto crecimiento':esHold(model)?'Suma de partes atribuible por acción':esFin(model)?(model.metodo==='ddm'?'Dividendos descontados a Ke':'Patrimonio + exceso de retorno'):'FCFF · proyección de diez años';
  $('scenariosTitle').textContent=esAlto(model)?'Tres escenarios, alto crecimiento':esHold(model)?'Tres escenarios, suma de partes':esFin(model)?'Tres escenarios, un motor de equity':'Tres escenarios, una lógica FCFF';
- $('mosPrice').textContent=money(base?.mosPrice,model.currency);
+ $('mosPrice').textContent=money(base?.perShare>0?base.perShare*.65:null,model.currency);
+ $('mos25').textContent=money(base?.perShare>0?base.perShare*.75:null,model.currency);
  $('upside').textContent=percent(base?.perShare>0&&model.financials?.sharePrice>0?base.perShare/model.financials.sharePrice-1:null);
  $('warnings').innerHTML=`<strong>Control de publicación</strong>${notice.map(escape).join(' ')}`;
  $('warnings').hidden=false;
@@ -642,6 +646,7 @@ async function loadCatalog(){
     ?c.empresas.filter(x=>/^[A-Z0-9.-]{1,18}$/.test(x.ticker)):[];
  }catch(e){options=[];}
  renderCatalog();
+ refreshEstimates();
 }
 function renderCatalog(){
  const term=$('search').value.trim().toLowerCase(),box=$('catalogBox');
@@ -652,19 +657,52 @@ function renderCatalog(){
  $('viewApproved').setAttribute('aria-pressed',String(vistaActiva==='auditadas'));
  $('viewPending').textContent=`Pendientes de mi auditoría (${options.filter(x=>x.visorAuditoria!=='auditadas').length})`;
  $('viewApproved').textContent=`Auditadas y aprobadas por mí (${options.filter(x=>x.visorAuditoria==='auditadas').length})`;
+ const selected=$('tickerList').value;
  $('tickerList').innerHTML=disponibles.length
    ?'<option value="">Elige una empresa</option>'+disponibles.map(x=>`<option value="${escape(x.ticker)}">${escape(x.ticker)} — ${escape(x.company)}</option>`).join('')
    :'<option value="">Sin expedientes en este visor</option>';
+ if(selected)$('tickerList').value=selected;
  $('catalogCards').innerHTML=rows.length?rows.map(x=>{
+   const value=estimates.get(x.ticker)?.base?.perShare;
    const url=typeof x.logoUrl==='string' && /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(x.logoUrl)?x.logoUrl:null;
    const brand=url?'<img loading="lazy" src="'+escape(url)+'" alt="Logo de '+escape(x.company)+'">':'<strong>'+escape(x.ticker)+'</strong>';
    return '<a class="v2-company-card" href="./jmr-v2.html?ticker='+encodeURIComponent(x.ticker)+'" aria-label="Abrir análisis fundamental de '+escape(x.company)+'">'+
     '<div class="v2-company-brand">'+brand+'</div><div><h3>'+escape(x.company)+'</h3><p>'+escape(x.ticker)+' · Corte '+escape(x.asOf||'N/D')+'</p></div>'+
-    '<div class="v2-company-prices"><span>Valor Base<b>'+money(x.valorBase,x.currency||'USD')+'</b></span><span>MOS 35 %<b>'+money(x.precioMOS,x.currency||'USD')+'</b></span></div>'+
+    '<div class="v2-company-prices"><span>Valor Base<b>'+money(value,x.currency||'USD')+'</b></span><span>MOS 25 %<b>'+money(value>0?value*.75:null,x.currency||'USD')+'</b></span><span>MOS 35 %<b>'+money(value>0?value*.65:null,x.currency||'USD')+'</b></span></div>'+
     '<p>'+escape(x.estado)+' · '+(x.visorAuditoria==='auditadas'?'Auditada por ti':'Pendiente de tu auditoría')+'</p><div class="v2-company-cta">Abrir valoración y análisis</div></a>';
   }).join(''):'<p>No hay empresas en este visor.</p>';
- $('catalogTable').querySelector('tbody').innerHTML=rows.length?rows.map(x=>`<tr data-ticker="${escape(x.ticker)}" tabindex="0"><td><strong>${escape(x.ticker)}</strong> · ${escape(x.company)}</td><td>${escape(x.asOf||'N/D')}</td><td>${money(x.precio,x.currency||'USD')}</td><td>${money(x.valorBase,x.currency||'USD')}</td><td>${money(x.precioMOS,x.currency||'USD')}</td><td><span class="badge ${escape(x.estado)}">${escape(x.estado)}</span></td></tr>`).join('')
-   :'<tr><td colspan="6">No hay expedientes en este visor.</td></tr>';
+ renderSummary();
+}
+const estimates=new Map();
+function renderSummary(){
+ const term=$('search').value.trim().toLowerCase();
+ const rows=options.filter(x=>(x.ticker+' '+x.company).toLowerCase().includes(term));
+ $('catalogTable').querySelector('tbody').innerHTML=rows.map(x=>{
+  const sc=estimates.get(x.ticker),base=sc?.base?.perShare;
+  const price=n=>money(n,x.currency||'USD');
+  const cells=[x.ticker+' · '+x.company,x.asOf||'N/D',x.currency||'USD',price(x.precio),
+   price(sc?.conservador?.perShare),price(base),price(sc?.optimista?.perShare),
+   percent(base>0&&x.precio>0?1-x.precio/base:null),
+   price(base>0?base*.75:null),price(base>0?base*.65:null),
+   sc===undefined?'Cargando…':sc===null?'Error de carga':x.estado];
+  return `<tr data-ticker="${escape(x.ticker)}" tabindex="0">${cells.map(v=>'<td>'+escape(v)+'</td>').join('')}</tr>`;
+ }).join('')||'<tr><td colspan="11">Sin coincidencias</td></tr>';
+}
+async function refreshEstimates(){
+ const queue=options.filter(x=>!estimates.get(x.ticker));
+ async function worker(){
+  while(queue.length){
+   const x=queue.shift();
+   try{
+    const m=await loadJSON(`./v2/empresas/${encodeURIComponent(x.ticker)}.json`);
+    const blocked=evaluarExpediente(m,motor).permitido==='BLOQUEADO'||x.estado==='BLOQUEADO';
+    estimates.set(x.ticker,blocked?{}:motor.calculateAll(m).scenarios);
+   }catch{estimates.set(x.ticker,null);}
+   if(queue.length%6===0)renderCatalog();
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ renderCatalog();
 }
 async function openTicker(ticker){
  if(!/^[A-Z0-9.-]{1,18}$/.test(ticker))return;
