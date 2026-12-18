@@ -1,5 +1,7 @@
 # Modelo JMR · contrato multiagente — Floyd oficial
 
+> **Valoración por múltiplos JMR.** «Múltiplos de [empresa]» y solicitudes equivalentes activan el [prompt maestro de JMR Múltiplos](https://github.com/JuanMaRobledo/JMR-M-ltiplos/blob/HEAD/docs/PROMPT_MAESTRO_MULTIPLOS.md) y su plantilla oficial. Esta ruta aplica a cualquier agente. Usa el DCF aprobado como fuente de proyecciones y contraste, con peso cero en el valor relativo. Si el usuario pide solo ratios de mercado, entrega ese diagnóstico.
+
 > **EXCEPCIÓN PARA MODELO JMR V2.0 (ChatGPT, Claude, Gemini y cualquier agente):** Si la solicitud es sobre V2.0, ignorar los contratos Floyd que siguen abajo y leer obligatoriamente [CONTRATO_UNICO_LLM.md](docs/v2/metodologia/CONTRATO_UNICO_LLM.md), [contrato-v2.json](docs/v2/metodologia/contrato-v2.json) y [PROCEDIMIENTO_EXPEDIENTE.md](docs/v2/metodologia/PROCEDIMIENTO_EXPEDIENTE.md). El expediente V2 se publica para revisión **sin esperar auditoría**, conservando controles técnicos y salvedades. Solo el propietario puede aprobar una revisión. No mezclar motores ni datos entre V2 y Floyd.
 
 **Versión 11-nov-2026. Mismo texto obligatorio en Modelo-JMR, Modelo-JMR-datos y JMR-valuation.**
