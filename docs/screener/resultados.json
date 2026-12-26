@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-25",
- "universe": "S&P 1500 + 4432 emisores adicionales de bolsas de EE. UU.",
+ "generated": "2026-12-26",
+ "universe": "S&P 1500 + 4433 emisores adicionales de bolsas de EE. UU.",
  "source": "SEC EDGAR (companyfacts, 10-K) + precios semanales de Yahoo Finance",
  "criteria": {
   "hard_filters": {
@@ -913,6 +913,135 @@
    }
   },
   {
+   "ticker": "PAYX",
+   "name": "Paychex",
+   "sector": "Industrials",
+   "industry": "Human Resource & Employment Services",
+   "sic": "8700",
+   "tier": "Maravillosa",
+   "score": 92.1,
+   "error": null,
+   "metrics": {
+    "years": 10,
+    "last_fiscal_year_end": "2026-05-31",
+    "ltm_revenue": 6670900000.0,
+    "roic_observations_5y": 5,
+    "fcf_observations_5y": 5,
+    "roic_last": 0.2610303469367019,
+    "roic_median_5y": 0.44852483443010277,
+    "roic_min_5y": 0.2610303469367019,
+    "roic_median_10y": 0.45408277895019655,
+    "roe_median_5y": 0.44580900034352455,
+    "gross_margin_median_5y": 0.7197393100051153,
+    "gross_margin_std_5y": 0.012938371970117008,
+    "operating_margin_ltm": 0.3882084876103674,
+    "operating_margin_median_5y": 0.39898518984322484,
+    "fcf_ltm": 1946900000.0,
+    "fcf_margin_median_5y": 0.3108386091749715,
+    "fcf_positive_ratio": 1.0,
+    "fcf_positive_last_5y": 5,
+    "fcf_conversion_5y": 1.0792514178632149,
+    "revenue_cagr_5y": 0.09927451306632706,
+    "revenue_cagr_10y": 0.08398921249873803,
+    "revenue_growth_consistency": 1.0,
+    "fcf_per_share_cagr_5y": 0.15307082448325993,
+    "eps_cagr_5y": null,
+    "net_debt_to_ebitda": 1.1421090765380055,
+    "interest_coverage": 9.8280834914611,
+    "negative_equity": false,
+    "shares_cagr_5y": -0.0011626007198078936,
+    "sbc_pct_revenue": 0.011797508582050397
+   },
+   "quality": {
+    "coverage": 1.0,
+    "group_scores": {
+     "Rentabilidad": 100.0,
+     "Moat": 100.0,
+     "Caja": 98.8,
+     "Crecimiento": 85.0,
+     "Balance": 68.5,
+     "Capital": 74.9
+    },
+    "passes_filters": true,
+    "failed_filters": [],
+    "flags": [
+     "ROIC del ultimo FY muy por debajo de su mediana"
+    ]
+   },
+   "valuation": {
+    "price": 112.92,
+    "price_as_of": "2026-12-24",
+    "market_cap": 40651200000.0,
+    "fcf_yield": 0.047892805132443816,
+    "pe": 22.438152011922504,
+    "ev_ebit": 17.036374869676024,
+    "p_fcf": 20.879963018131388,
+    "p_fcf_median_hist": 25.361539025713093,
+    "pe_median_hist": 25.739432871539165,
+    "p_fcf_vs_hist": -0.1767075729528088,
+    "pe_vs_hist": -0.1282577155484642,
+    "hist_years": 10,
+    "label": "Algo bajo su historia",
+    "peg": null,
+    "multiples": {
+     "pe": {
+      "current": 22.438152011922504,
+      "median_hist": 25.739432871539165,
+      "vs_hist": -0.1282577155484642,
+      "hist_years": 5
+     },
+     "p_fcf": {
+      "current": 20.879963018131388,
+      "median_hist": 25.361539025713093,
+      "vs_hist": -0.1767075729528088,
+      "hist_years": 10
+     },
+     "p_fcfe": {
+      "current": 26.145613583740673,
+      "median_hist": 21.411725956460703,
+      "vs_hist": 0.22108855852657605,
+      "hist_years": 9
+     },
+     "p_ocf": {
+      "current": 18.574914324880055,
+      "median_hist": 23.216118961984016,
+      "vs_hist": -0.19991302787101717,
+      "hist_years": 10
+     },
+     "ev_ebitda": {
+      "current": 14.530068502173627,
+      "median_hist": 18.05482931704044,
+      "vs_hist": -0.19522537449523747,
+      "hist_years": 10
+     },
+     "ev_fcff": {
+      "current": 20.54892647545619,
+      "median_hist": 24.749386241775333,
+      "vs_hist": -0.16971975487735702,
+      "hist_years": 10
+     },
+     "ev_ebit": {
+      "current": 17.036374869676024,
+      "median_hist": 19.571362054576024,
+      "vs_hist": -0.12952533287315526,
+      "hist_years": 10
+     }
+    },
+    "shares": 360000000,
+    "net_debt": 3467900000.0,
+    "ltm": {
+     "net_income": 1811700000.0,
+     "ocf": 2188500000.0,
+     "fcf": 1946900000.0,
+     "fcff": 2147027001.760711,
+     "fcfe": 1554800000.0,
+     "ebit": 2589700000.0,
+     "ebitda": 3036400000.0
+    },
+    "eps_growth": null
+   }
+  },
+  {
    "ticker": "PAYC",
    "name": "Paycom",
    "sector": "Industrials",
@@ -1037,135 +1166,6 @@
      "ebitda": 932900000.0
     },
     "eps_growth": 0.26837710755502964
-   }
-  },
-  {
-   "ticker": "PAYX",
-   "name": "Paychex",
-   "sector": "Industrials",
-   "industry": "Human Resource & Employment Services",
-   "sic": "8700",
-   "tier": "Maravillosa",
-   "score": 92.0,
-   "error": null,
-   "metrics": {
-    "years": 10,
-    "last_fiscal_year_end": "2026-05-31",
-    "ltm_revenue": 6602500000.0,
-    "roic_observations_5y": 5,
-    "fcf_observations_5y": 5,
-    "roic_last": 0.2610303469367019,
-    "roic_median_5y": 0.44852483443010277,
-    "roic_min_5y": 0.2610303469367019,
-    "roic_median_10y": 0.45408277895019655,
-    "roe_median_5y": 0.44580900034352455,
-    "gross_margin_median_5y": 0.7197393100051153,
-    "gross_margin_std_5y": 0.012938371970117008,
-    "operating_margin_ltm": 0.39194244604316547,
-    "operating_margin_median_5y": 0.39898518984322484,
-    "fcf_ltm": 2016700000.0,
-    "fcf_margin_median_5y": 0.3108386091749715,
-    "fcf_positive_ratio": 1.0,
-    "fcf_positive_last_5y": 5,
-    "fcf_conversion_5y": 1.0792514178632149,
-    "revenue_cagr_5y": 0.09927451306632706,
-    "revenue_cagr_10y": 0.08398921249873803,
-    "revenue_growth_consistency": 1.0,
-    "fcf_per_share_cagr_5y": 0.15307082448325993,
-    "eps_cagr_5y": null,
-    "net_debt_to_ebitda": 1.1441815962255435,
-    "interest_coverage": 9.713963963963964,
-    "negative_equity": false,
-    "shares_cagr_5y": -0.0011626007198078936,
-    "sbc_pct_revenue": 0.013419159409314653
-   },
-   "quality": {
-    "coverage": 1.0,
-    "group_scores": {
-     "Rentabilidad": 100.0,
-     "Moat": 100.0,
-     "Caja": 98.8,
-     "Crecimiento": 85.0,
-     "Balance": 68.2,
-     "Capital": 74.9
-    },
-    "passes_filters": true,
-    "failed_filters": [],
-    "flags": [
-     "ROIC del ultimo FY muy por debajo de su mediana"
-    ]
-   },
-   "valuation": {
-    "price": 112.92,
-    "price_as_of": "2026-12-24",
-    "market_cap": 40651200000.0,
-    "fcf_yield": 0.04960985161569646,
-    "pe": 22.508970099667774,
-    "ev_ebit": 17.048883221269033,
-    "p_fcf": 20.1572866564189,
-    "p_fcf_median_hist": 25.361539025713093,
-    "pe_median_hist": 25.739432871539165,
-    "p_fcf_vs_hist": -0.20520254563486073,
-    "pe_vs_hist": -0.12550636946796945,
-    "hist_years": 10,
-    "label": "Barata vs su historia",
-    "peg": null,
-    "multiples": {
-     "pe": {
-      "current": 22.508970099667774,
-      "median_hist": 25.739432871539165,
-      "vs_hist": -0.12550636946796945,
-      "hist_years": 5
-     },
-     "p_fcf": {
-      "current": 20.1572866564189,
-      "median_hist": 25.361539025713093,
-      "vs_hist": -0.20520254563486073,
-      "hist_years": 10
-     },
-     "p_fcfe": {
-      "current": 25.022282407977347,
-      "median_hist": 21.411725956460703,
-      "vs_hist": 0.16862519438453805,
-      "hist_years": 9
-     },
-     "p_ocf": {
-      "current": 18.05275779376499,
-      "median_hist": 23.216118961984016,
-      "vs_hist": -0.22240414845711032,
-      "hist_years": 10
-     },
-     "ev_ebitda": {
-      "current": 14.5564353822297,
-      "median_hist": 18.05482931704044,
-      "vs_hist": -0.19376499624446175,
-      "hist_years": 10
-     },
-     "ev_fcff": {
-      "current": 19.882544767643086,
-      "median_hist": 24.749386241775333,
-      "vs_hist": -0.19664493602339683,
-      "hist_years": 10
-     },
-     "ev_ebit": {
-      "current": 17.048883221269033,
-      "median_hist": 19.571362054576024,
-      "vs_hist": -0.12888621784589616,
-      "hist_years": 10
-     }
-    },
-    "shares": 360000000,
-    "net_debt": 3467900000.0,
-    "ltm": {
-     "net_income": 1806000000.0,
-     "ocf": 2251800000.0,
-     "fcf": 2016700000.0,
-     "fcff": 2218986579.2129164,
-     "fcfe": 1624600000.0,
-     "ebit": 2587800000.0,
-     "ebitda": 3030900000.0
-    },
-    "eps_growth": null
    }
   },
   {
@@ -72457,7 +72457,7 @@
   },
   {
    "ticker": "TGTX",
-   "name": "TG Therapeutics, Inc.",
+   "name": "TG Therapeutics",
    "sector": "Health Care",
    "industry": "Biotechnology",
    "sic": "2834",
@@ -171238,7 +171238,7 @@
   },
   {
    "ticker": "LTH",
-   "name": "Life Time Group Holdings, Inc.",
+   "name": "Life Time, Inc.",
    "sector": "Consumer Discretionary",
    "industry": "Leisure Facilities",
    "sic": "7997",
@@ -220176,8 +220176,8 @@
   },
   {
    "ticker": "WHR",
-   "name": "Whirlpool Corporation",
-   "sector": "Consumer Discretionary",
+   "name": "WHIRLPOOL CORP /DE/",
+   "sector": "",
    "industry": "Household Appliances",
    "sic": "3630",
    "tier": "No pasa filtros",
@@ -229656,7 +229656,7 @@
    "metrics": {
     "years": 10,
     "last_fiscal_year_end": "2026-02-28",
-    "ltm_revenue": 27631335000.0,
+    "ltm_revenue": 28517691000.0,
     "roic_observations_5y": 5,
     "fcf_observations_5y": 5,
     "roic_last": 0.009612142815185116,
@@ -229666,9 +229666,9 @@
     "roe_median_5y": 0.08017891432756238,
     "gross_margin_median_5y": 0.10305641193599631,
     "gross_margin_std_5y": 0.0055131167394248835,
-    "operating_margin_ltm": 0.01421411596652858,
+    "operating_margin_ltm": 0.016834252113889586,
     "operating_margin_median_5y": 0.01608495465035476,
-    "fcf_ltm": 1146106000.0,
+    "fcf_ltm": 379745000.0,
     "fcf_margin_median_5y": 0.005938508170856002,
     "fcf_positive_ratio": 0.4,
     "fcf_positive_last_5y": 3,
@@ -229678,11 +229678,11 @@
     "revenue_growth_consistency": 0.4444444444444444,
     "fcf_per_share_cagr_5y": 0.22538874238483286,
     "eps_cagr_5y": -0.18016121078974234,
-    "net_debt_to_ebitda": 22.742817455117283,
-    "interest_coverage": 3.2590259971953235,
+    "net_debt_to_ebitda": 20.30996045682374,
+    "interest_coverage": 3.9115315359357306,
     "negative_equity": false,
     "shares_cagr_5y": -0.02218173089918596,
-    "sbc_pct_revenue": 0.003693885945069248
+    "sbc_pct_revenue": 0.0036847302960116932
    },
    "quality": {
     "coverage": 1.0,
@@ -229698,7 +229698,7 @@
     "failed_filters": [
      "ROIC mediano 5a 1% < 12%",
      "FCF positivo en 3 de los ultimos 5 FY",
-     "Deuda neta/EBITDA 22.7x > 3x"
+     "Deuda neta/EBITDA 20.3x > 3x"
     ],
     "flags": [
      "Utilidades que no se convierten en caja (FCF/NI < 70%)"
@@ -229708,71 +229708,71 @@
     "price": 60.6,
     "price_as_of": "2026-12-24",
     "market_cap": 8945347800.0,
-    "fcf_yield": 0.12812313457504693,
-    "pe": 30.58813725657816,
-    "ev_ebit": 66.96386245878473,
-    "p_fcf": 7.804991684887785,
+    "fcf_yield": 0.04245167527192179,
+    "pe": 28.61586431265415,
+    "ev_ebit": 54.78403704428901,
+    "p_fcf": 23.556196394949243,
     "p_fcf_median_hist": 26.138705480906612,
     "pe_median_hist": 21.537051150608683,
-    "p_fcf_vs_hist": -0.7014009859597274,
-    "pe_vs_hist": 0.42025651713761536,
+    "p_fcf_vs_hist": -0.09880019069206769,
+    "pe_vs_hist": 0.32868070528984217,
     "hist_years": 10,
-    "label": "Barata vs su historia",
+    "label": "Algo bajo su historia",
     "peg": null,
     "multiples": {
      "pe": {
-      "current": 30.58813725657816,
+      "current": 28.61586431265415,
       "median_hist": 21.537051150608683,
-      "vs_hist": 0.42025651713761536,
+      "vs_hist": 0.32868070528984217,
       "hist_years": 10
      },
      "p_fcf": {
-      "current": 7.804991684887785,
+      "current": 23.556196394949243,
       "median_hist": 26.138705480906612,
-      "vs_hist": -0.7014009859597274,
+      "vs_hist": -0.09880019069206769,
       "hist_years": 4
      },
      "p_fcfe": {
-      "current": 19.040149420516585,
+      "current": null,
       "median_hist": 24.376983512973066,
-      "vs_hist": -0.21892922434870987,
+      "vs_hist": null,
       "hist_years": 9
      },
      "p_ocf": {
-      "current": 5.5931740294235155,
+      "current": 11.358450638054727,
       "median_hist": 24.08911811704978,
-      "vs_hist": -0.7678132506866333,
+      "vs_hist": -0.5284820895948261,
       "hist_years": 6
      },
      "ev_ebitda": {
-      "current": 34.465196959769365,
+      "current": 30.77836722609124,
       "median_hist": 31.727338385790336,
-      "vs_hist": 0.08629335813448602,
+      "vs_hist": -0.02991020388032639,
       "hist_years": 10
      },
      "ev_fcff": {
-      "current": 21.494391981208327,
+      "current": 57.3127247573442,
       "median_hist": 60.06675315895321,
-      "vs_hist": -0.6421582514318989,
+      "vs_hist": -0.04584946341815899,
       "hist_years": 5
      },
      "ev_ebit": {
-      "current": 66.96386245878473,
+      "current": 54.78403704428901,
       "median_hist": 52.18744139269755,
-      "vs_hist": 0.2831413204356634,
+      "vs_hist": 0.04975518213381491,
       "hist_years": 10
      }
     },
     "shares": 147613000,
     "net_debt": 17355044000.0,
     "ltm": {
-     "net_income": 292445000.0,
-     "ocf": 1599333000.0,
-     "fcf": 1146106000.0,
-     "fcff": 1223593196.9135654,
-     "fcfe": 469815000.0,
-     "ebit": 392755000.0,
-     "ebitda": 763100000.0
+     "net_income": 312601000.0,
+     "ocf": 787550000.0,
+     "fcf": 379745000.0,
+     "fcff": 458892713.81447977,
+     "fcfe": -296546000.0,
+     "ebit": 480074000.0,
+     "ebitda": 854509000.0
     },
     "eps_growth": -0.18016121078974234
    }
