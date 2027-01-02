@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "universe": "S&P 1500 + 4430 emisores adicionales de bolsas de EE. UU.",
  "source": "SEC EDGAR (companyfacts, 10-K) + precios semanales de Yahoo Finance",
  "criteria": {
@@ -27054,7 +27054,7 @@
    "metrics": {
     "years": 10,
     "last_fiscal_year_end": "2026-05-31",
-    "ltm_revenue": 45891000000.0,
+    "ltm_revenue": 44487000000.0,
     "roic_observations_5y": 5,
     "fcf_observations_5y": 5,
     "roic_last": 0.2345399312542668,
@@ -27064,9 +27064,9 @@
     "roe_median_5y": 0.3620394173093402,
     "gross_margin_median_5y": 0.43524610969014194,
     "gross_margin_std_5y": 0.012033690721153784,
-    "operating_margin_ltm": 0.08188969514719661,
+    "operating_margin_ltm": 0.08029311933823365,
     "operating_margin_median_5y": 0.11548899779370131,
-    "fcf_ltm": 2105000000.0,
+    "fcf_ltm": 2009000000.0,
     "fcf_margin_median_5y": 0.09484050524512952,
     "fcf_positive_ratio": 1.0,
     "fcf_positive_last_5y": 5,
@@ -27076,11 +27076,11 @@
     "revenue_growth_consistency": 0.7777777777777778,
     "fcf_per_share_cagr_5y": -0.16824787296487387,
     "eps_cagr_5y": -0.10022783660764167,
-    "net_debt_to_ebitda": -0.2406832298136646,
+    "net_debt_to_ebitda": -0.25104118463674224,
     "interest_coverage": null,
     "negative_equity": false,
     "shares_cagr_5y": -0.016491285694876012,
-    "sbc_pct_revenue": 0.014992046370748077
+    "sbc_pct_revenue": 0.01481331624969092
    },
    "quality": {
     "coverage": 1.0,
@@ -27103,71 +27103,71 @@
     "price": 32.44,
     "price_as_of": "2026-12-31",
     "market_cap": 48043640000.0,
-    "fcf_yield": 0.04381433213636602,
-    "pe": 15.533022955059813,
-    "ev_ebit": 12.495646620542843,
-    "p_fcf": 22.823581947743467,
+    "fcf_yield": 0.04181614881803294,
+    "pe": 16.892981715893107,
+    "ev_ebit": 13.146315789473684,
+    "p_fcf": 23.91420607267297,
     "p_fcf_median_hist": 31.862459973387967,
     "pe_median_hist": 32.48293019466983,
-    "p_fcf_vs_hist": -0.2836842488996115,
-    "pe_vs_hist": -0.5218096747439167,
+    "p_fcf_vs_hist": -0.2494551239092494,
+    "pe_vs_hist": -0.47994280027529346,
     "hist_years": 10,
     "label": "Barata vs su historia",
     "peg": null,
     "multiples": {
      "pe": {
-      "current": 15.533022955059813,
+      "current": 16.892981715893107,
       "median_hist": 32.48293019466983,
-      "vs_hist": -0.5218096747439167,
+      "vs_hist": -0.47994280027529346,
       "hist_years": 10
      },
      "p_fcf": {
-      "current": 22.823581947743467,
+      "current": 23.91420607267297,
       "median_hist": 31.862459973387967,
-      "vs_hist": -0.2836842488996115,
+      "vs_hist": -0.2494551239092494,
       "hist_years": 10
      },
      "p_fcfe": {
-      "current": 23.031466922339405,
+      "current": 24.142532663316583,
       "median_hist": 30.35764145340759,
-      "vs_hist": -0.24132884441343305,
+      "vs_hist": -0.2047296328876489,
       "hist_years": 9
      },
      "p_ocf": {
-      "current": 17.27567062207839,
+      "current": 18.35127578304049,
       "median_hist": 24.760616408013966,
-      "vs_hist": -0.3022923849146588,
+      "vs_hist": -0.2588522240059842,
       "hist_years": 10
      },
      "ev_ebitda": {
-      "current": 10.416734693877551,
+      "current": 10.86502545118001,
       "median_hist": 23.373944119094688,
-      "vs_hist": -0.5543441602836771,
+      "vs_hist": -0.5351650797220768,
       "hist_years": 10
      },
      "ev_fcff": {
-      "current": 22.308142517814726,
+      "current": 23.37413638626182,
       "median_hist": 31.457577330675708,
-      "vs_hist": -0.29084995060757435,
+      "vs_hist": -0.2569632384414854,
       "hist_years": 10
      },
      "ev_ebit": {
-      "current": 12.495646620542843,
+      "current": 13.146315789473684,
       "median_hist": 26.804074803884916,
-      "vs_hist": -0.5338154100834044,
+      "vs_hist": -0.5095404006420587,
       "hist_years": 10
      }
     },
     "shares": 1481000000,
     "net_debt": -1085000000,
     "ltm": {
-     "net_income": 3093000000.0,
-     "ocf": 2781000000.0,
-     "fcf": 2105000000.0,
-     "fcff": 2105000000.0,
-     "fcfe": 2086000000.0,
-     "ebit": 3758000000.0,
-     "ebitda": 4508000000.0
+     "net_income": 2844000000.0,
+     "ocf": 2618000000.0,
+     "fcf": 2009000000.0,
+     "fcff": 2009000000.0,
+     "fcfe": 1990000000.0,
+     "ebit": 3572000000.0,
+     "ebitda": 4322000000.0
     },
     "eps_growth": -0.10022783660764167
    }
